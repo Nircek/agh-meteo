@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGH Meteo Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="icon" type="image/x-icon" href="http://meteo.ftj.agh.edu.pl/favicon.ico">
+</head>
+
+<body class="min-h-screen bg-[radial-gradient(circle_at_top_right,_#16213e,_#0f3460,_#1a1a2e)] text-white/90 font-display overflow-hidden">
+  <!-- Split Layout Container -->
+  <div class="h-screen w-screen p-4 flex flex-col xl:flex-row gap-4 overflow-hidden">
+
+    <!-- Left Pane: Dashboard -->
+    <div class="flex-1 min-w-0 grid grid-rows-[auto_1fr_1fr_1fr] gap-4 h-full">
+      <header class="flex items-start justify-between">
+        <div class="flex items-center gap-6">
+          <h1 class="text-3xl font-semibold tracking-tight">
+            <a class="hover:opacity-70 transition-opacity" href="http://meteo.ftj.agh.edu.pl/description" target="_blank" rel="noopener noreferrer">
+              AGH <span class="text-sky-300">Meteo</span>
+            </a>
+          </h1>
+        </div>
+
+        <div class="flex-col font-mono text-xs text-white/50 leading-tight text-center">
+        50° 04' N 19° 55' E<br>220 m a.s.l.
+        </div>
+        <div class="flex flex-col items-end gap-1 text-xs font-mono text-white/40">
+          <div id="last-update">2001-04-11T21:37:05+02:00</div>
+          <div id="next-update-countdown"><div class="loading h-2 w-2 rounded-full bg-white/40 animate-pulse"></div></div>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-2 gap-4 min-h-0">
+        <!-- Row 1: Two columns -->
+        <div class="metric-card glass-card p-4 flex flex-col min-h-0 shadow-[0_12px_30px_rgba(0,0,0,0.35)] animate-fade-up">
+          <div class="flex items-baseline justify-between mb-2">
+            <div class="flex-1 text-[0.7rem] uppercase tracking-[0.2em] text-white/60">Air Temperature</div>
+            <div id="val-temp" class="text-3xl font-semibold leading-none">-</div>
+          </div>
+          <div class="flex-1 min-h-0">
+            <canvas id="chart-temp" class="w-full h-full"></canvas>
+          </div>
+        </div>
+        <div class="metric-card glass-card p-4 flex flex-col min-h-0 shadow-[0_12px_30px_rgba(0,0,0,0.35)] animate-fade-up">
+          <div class="flex items-baseline justify-between mb-2">
+            <div class="flex-1 text-[0.7rem] uppercase tracking-[0.2em] text-white/60">Dew Point</div>
+            <div id="val-dew" class="text-3xl font-semibold leading-none">-</div>
+          </div>
+          <div class="flex-1 min-h-0">
+            <canvas id="chart-dew" class="w-full h-full"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 min-h-0">
+        <!-- Row 2: Two columns -->
+        <div class="metric-card glass-card p-4 flex flex-col min-h-0 shadow-[0_12px_30px_rgba(0,0,0,0.35)] animate-fade-up">
+          <div class="flex items-baseline justify-between mb-2">
+            <div class="flex-1 text-[0.7rem] uppercase tracking-[0.2em] text-white/60">PM10</div>
+            <div id="val-pm10" class="text-3xl font-semibold leading-none">-</div>
+          </div>
+          <div class="flex-1 min-h-0">
+            <canvas id="chart-pm10" class="w-full h-full"></canvas>
+          </div>
+        </div>
+        <div class="metric-card glass-card p-4 flex flex-col min-h-0 shadow-[0_12px_30px_rgba(0,0,0,0.35)] animate-fade-up">
+          <div class="flex items-baseline justify-between mb-2">
+            <div class="flex-1 text-[0.7rem] uppercase tracking-[0.2em] text-white/60">Air Pressure</div>
+            <div id="val-pressure" class="text-3xl font-semibold leading-none">-</div>
+          </div>
+          <div class="flex-1 min-h-0">
+            <canvas id="chart-pressure" class="w-full h-full"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 min-h-0">
+        <!-- Row 3: Three columns, first column split -->
+        <div class="grid grid-rows-2 gap-4 min-h-0">
+          <div class="metric-card glass-card p-4 flex flex-col items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
+            <div class="text-[0.7rem] uppercase tracking-[0.2em] text-white/60 mb-6">Relative Humidity</div>
+            <div id="val-humidity" class="text-3xl font-semibold leading-none">-</div>
+          </div>
+          <div class="metric-card glass-card p-4 flex flex-col items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
+            <div class="text-[0.7rem] uppercase tracking-[0.2em] text-white/60 mb-6">Rain Intensity</div>
+            <div id="val-rain-intensity" class="text-3xl font-semibold leading-none">-</div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-card p-3 flex flex-col shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
+          <div class="text-[0.7rem] uppercase tracking-[0.2em] text-white/60 mb-2">Max Wind Speed</div>
+          <div class="grid grid-cols-2 grid-rows-2 gap-2 flex-1">
+            <div class="flex flex-col items-center justify-center rounded-lg bg-white/5 p-1">
+              <span id="wind-ms" class="text-lg font-semibold text-sky-300">-</span> <span class="text-xs text-white/60">m/s</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-lg bg-white/5 p-1">
+              <span id="wind-kmh" class="text-lg font-semibold text-sky-300">-</span> <span class="text-xs text-white/60">km/h</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-lg bg-white/5 p-1">
+              <span id="wind-knots" class="text-lg font-semibold text-sky-300">-</span> <span class="text-xs text-white/60">knots</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-lg bg-white/5 p-1">
+              <span id="wind-beaufort" class="text-lg font-semibold text-sky-300">-</span> <span class="text-xs text-white/60">Bft</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-card p-3 flex flex-col shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
+          <div class="text-[0.7rem] uppercase tracking-[0.2em] text-white/60 mb-2">Rain Accumulation [mm]</div>
+          <div id="rain-grid" class="grid grid-cols-3 grid-rows-3 gap-1 flex-1">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Pane: Meteogram -->
+    <div class="hidden xl:flex glass-card p-4 h-full items-center justify-center shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+      <img
+        src="https://old.meteo.pl/um/metco/mgram_pict.php?ntype=0u&row=465&col=234&lang=pl"
+        id="meteogram"
+        alt="Meteogram"
+        class="h-full w-auto object-contain"
+        onerror="this.style.opacity='0.3'"
+      />
+    </div>
+
+  </div>
+
+  <!-- Compliance Modal -->
+  <div id="compliance-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[1000] hidden">
+    <div class="glass-card p-8 max-w-md text-center shadow-[0_18px_50px_rgba(0,0,0,0.6)]">
+      <p class="mb-8 leading-relaxed text-base">Dane nie mogą być wykorzystywane do celów komercyjnych. Wykorzystanie danych do celów komercyjnych możliwe jest
+        wyłącznie na podstawie dwustronnej umowy z Akademią Górniczo&#8209;Hutniczą im. Stanisława Staszica w Krakowie.
+      </p>
+      <button id="compliance-ok" class="bg-sky-300 text-black px-8 py-3 text-base font-semibold rounded-lg transition-transform duration-100 hover:scale-[1.02] hover:opacity-90">OK</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
